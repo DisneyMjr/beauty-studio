@@ -1,0 +1,41 @@
+import {preview} from 'vite'
+import {chromium} from 'playwright'
+import {targets,start} from './src/model.ts'
+const server=await preview({preview:{port:4173,host:'127.0.0.1'}})
+const browser=await chromium.launch()
+try{
+for(const w of [400,360,1280]){
+const page=await browser.newPage({viewport:{width:w,height:w===400?760:720},hasTouch:w===360})
+page.on('pageerror',e=>console.error(e))
+page.setDefaultTimeout(4500)
+await page.goto(server.resolvedUrls.local[0])
+const click=async t=>page.getByText(t,{exact:true}).click()
+await click('Jogar agora')
+const b=await page.locator('main').boundingBox()
+const scale=b.width/400
+for(let step=0;step<8;step++){
+ console.log(w,step,await page.locator('section').innerText())
+ if(step===6)await page.getByLabel('Coral').click()
+ if(step===7)await click('Coques')
+ for(const [x,y] of targets({...start(0),step})){
+ const a=b.x+x*scale,c=b.y+(105+y)*scale
+ if(w===360&&![3,4,7].includes(step))await page.touchscreen.tap(a,c)
+ else{
+ await page.mouse.move(a,c)
+ await page.mouse.down()
+ if([3,4,7].includes(step))await page.mouse.move(a,c+(step===3?-45:60)*scale,{steps:6})
+ await page.mouse.up()
+ }
+ }
+ if(step===2){
+ await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
+ await page.context().setOffline(true);await page.reload()
+ await click('Continuar • Depilação')
+ }
+}
+await page.getByText('Tudo como ela pediu!').waitFor()
+await click('Próxima fase')
+await page.getByText(/Maya •/).waitFor()
+await page.close()
+}
+}finally{await browser.close();server.httpServer.close()}

@@ -1,1 +1,17 @@
-# beauty-studio
+# Beauty Studio
+
+[Jogar no navegador](https://disneymjr.github.io/beauty-studio/) · [APK de teste](https://github.com/DisneyMjr/beauty-studio/releases/latest)
+
+Atenda seis clientes em 12 fases. Clique ou toque nos círculos, arraste para cima com a cera, massageie as gotas e penteie para baixo. A ferramenta já está selecionada. Cada fase dá 10 moedas por estrela e mais 25 na primeira conclusão. Combine dois pedidos para ganhar duas estrelas ou acerte os três para ganhar três. O modo livre guarda a criação no álbum sem conceder moedas.
+
+O progresso fica no dispositivo, separado por navegador e aplicativo. O modo offline web exige uma primeira visita completa com internet. Limpar dados apaga o progresso.
+
+## Desenvolvimento
+
+Node 24. Execute npm install, npm run dev, npm test e npm run build. Para testar o pacote web, execute npx playwright install chromium e node smoke.mjs. A arte vetorial interativa é gerada em src/art.ts. O fundo do salão foi criado com geração de imagem. O áudio é sintetizado localmente.
+
+## Android
+
+Com JDK 21 e Android SDK, use npm run android na primeira configuração e depois npm run build e npx cap sync android. O projeto nativo é gerado. Rode ./gradlew assembleDebug bundleRelease na pasta android. O Actions publica o APK debug e mantém o AAB sem assinatura nos artefatos. As chaves de debug dos executores são temporárias.
+
+O AdMob vem desativado. Para testar apenas no Android, defina VITE_TEST_ADS=true durante o build. O bônus opcional usa os IDs de demonstração e só é creditado após retorno de recompensa. Antes da publicação, configure IDs próprios no manifesto gerado e na unidade em src/ads.ts, ajuste o modo de teste, consentimento, opções de privacidade e público-alvo. Revise políticas para crianças, privacidade e segurança de dados, valide o identificador br.com.ilustre.beautystudio, assine o AAB com a chave de upload privada e teste em dispositivos reais. Nunca envie chaves ao repositório.
