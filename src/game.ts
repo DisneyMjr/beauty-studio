@@ -118,11 +118,17 @@ class Salon extends Phaser.Scene{
  const cursor=document.createElement('div');cursor.className='float';main.append(cursor)
  let origin=0,lastX=0,lastY=0,active=false
  const stop=()=>{active=false;cursor.innerHTML=''}
+ const point=(p:Phaser.Input.Pointer)=>{
+ const rect=this.game.canvas.getBoundingClientRect()
+ const event=p.event as MouseEvent|TouchEvent
+ const c='changedTouches' in event?event.changedTouches[0]:event
+ return {x:(c.clientX-rect.left)*400/rect.width,y:(c.clientY-rect.top)*760/rect.height-105}
+ }
  const move=(p:Phaser.Input.Pointer)=>{
  const r=s.run
  if(!active||!r||page!=='game'||overlay.className)return
- const x=p.x,y=p.y-105,step=r.step
- cursor.style.left=x+'px';cursor.style.top=p.y+'px'
+ const {x,y}=point(p),step=r.step
+ cursor.style.left=x+'px';cursor.style.top=(y+105)+'px'
  const distance=Math.hypot(x-lastX,y-lastY)
  const count=Math.max(1,Math.ceil(distance/9))
  for(let j=1;j<=count;j++){
@@ -145,7 +151,7 @@ class Salon extends Phaser.Scene{
  }
  this.input.on('pointerdown',(p:Phaser.Input.Pointer)=>{
  if(page!=='game'||!s.run||overlay.className)return
- origin=lastY=p.y-105;lastX=p.x;active=true
+ origin=lastY=point(p).y;lastX=point(p).x;active=true
  cursor.innerHTML=tool(s.run.step);move(p)
  })
  this.input.on('pointermove',move)

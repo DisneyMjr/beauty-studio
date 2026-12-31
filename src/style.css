@@ -1,16 +1,16 @@
 @import '@fontsource/nunito/latin-800.css';
-@import '@fontsource/nunito/latin-1000.css';
+@import '@fontsource/nunito/latin-900.css';
 @import '@fontsource/pacifico/latin-400.css';
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
 body{margin:0;display:grid;place-items:center;height:100dvh;background:radial-gradient(ellipse,#ffedf2,#e6b4e3);font:800 16px Nunito,sans-serif;color:#682e5a;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{position:absolute;width:400px;height:760px;overflow:hidden;background:#ffdce6 url(/salon.webp) center/cover;box-shadow:0 14px 90px #77264e44;isolation:isolate}
+main{position:absolute;left:50%;top:50%;margin:-380px 0 0 -200px;width:400px;height:760px;overflow:hidden;background:#ffdce6 url(/salon.webp) center/cover;box-shadow:0 14px 90px #77264e44;isolation:isolate}
 #fx,#portrait,section,aside{position:absolute;inset:0}
 #fx{z-index:2;touch-action:none}
 #portrait{top:105px;pointer-events:none}
 #portrait svg{width:400px;display:block}
 section{z-index:3;pointer-events:none;text-align:center}
 button,.panel,.modal{pointer-events:auto}
-button{border:2px solid white;border-radius:24px;padding:10px 15px;color:inherit;font:1000 16px Nunito;cursor:pointer;background:linear-gradient(#fff,#ffeaf3);box-shadow:0 4px #d489a7,0 6px 12px #75254e26;transition:transform .15s}
+button{border:2px solid white;border-radius:24px;padding:10px 15px;color:inherit;font:900 16px Nunito;cursor:pointer;background:linear-gradient(#fff,#ffeaf3);box-shadow:0 4px #d489a7,0 6px 12px #75254e26;transition:transform .15s}
 button:active{transform:translateY(3px);box-shadow:none}
 button:disabled{opacity:.52;cursor:default}
 header,.row{display:flex;align-items:center;justify-content:center;gap:9px}
@@ -18,12 +18,12 @@ header{justify-content:space-between;padding:13px 15px}
 header button{min-width:47px;height:46px;padding:7px 11px}
 h1,h2,p{margin:0}
 h1{font:400 45px/1.55 Pacifico;color:#d52675;letter-spacing:-1.6px;paint-order:stroke;-webkit-text-stroke:7px #fffdf6;filter:drop-shadow(0 4px #f7a5c3);transform:rotate(-5deg);margin-top:-17px}
-h2{font-size:25px;font-weight:1000;line-height:1.35}
+h2{font-size:25px;font-weight:900;line-height:1.35}
 .panel,.modal{background:linear-gradient(165deg,#fffdf8,#ffeff6);border:4px solid white;border-radius:34px;box-shadow:0 -5px 26px #99456a30}
 .panel{position:absolute;bottom:0;width:100%;height:207px;border-bottom:0;border-radius:34px 34px 0 0;padding:14px 12px 10px;display:flex;flex-direction:column;justify-content:space-around;gap:4px}
 .primary{background:linear-gradient(#ff75a1,#eb3176);color:white;text-shadow:0 2px #c42a67;box-shadow:0 5px #b92062,0 9px 13px #ed59974d;font-size:21px;border-radius:30px;padding:10px 29px}
-.coin{display:inline-grid;place-items:center;background:linear-gradient(#ffe980,#ffad23);border:2px solid #f9a430;color:white;border-radius:50%;width:23px;height:23px;font:1000 15px Nunito;vertical-align:middle}
-small{font:1000 13px Nunito;color:#a24f7b;letter-spacing:.3px}
+.coin{display:inline-grid;place-items:center;background:linear-gradient(#ffe980,#ffad23);border:2px solid #f9a430;color:white;border-radius:50%;width:23px;height:23px;font:900 15px Nunito;vertical-align:middle}
+small{font:900 13px Nunito;color:#a24f7b;letter-spacing:.3px}
 nav{display:flex;justify-content:space-evenly;align-items:center;gap:8px}
 nav button{padding:7px 12px;font-size:14px;flex:1}
 .tag{background:#fffaf5ec;border:2px solid white;border-radius:24px;padding:6px 14px;display:inline-block;box-shadow:0 3px 8px #99456a26}
