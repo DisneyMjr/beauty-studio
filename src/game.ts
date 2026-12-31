@@ -1,7 +1,8 @@
 import Phaser from 'phaser'
 import './style.css'
 import {beginSession,starCount,clients,options,dyes,steps,hints,fresh,request,price,buy,hit,finish,type Run} from './model.ts'
-import {portrait,tool} from './art.ts'
+import {listen,stopVoice} from './voice.ts'
+import {portrait,tool,outfits,colors} from './art.ts'
 import {sound} from './sound.ts'
 import {enabled,reward} from './ads.ts'
 import {Capacitor} from '@capacitor/core'
@@ -16,22 +17,50 @@ function say(msg:string){toast.textContent=msg;clearTimeout(notice);notice=windo
 function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{say('Sem espaço para salvar neste aparelho')}}
 const button=(a:string,t:string,c='',disabled=false)=>'<button data-a="'+a+'" class="'+c+'" '+(disabled?'disabled':'')+'>'+t+'</button>'
 const grid=(items:string[])=>'<div class="grid">'+items.join('')+'</div>'
+let voiceAllowed=false,activeVoice=false,preview=0
+function stop(){stopVoice();voiceStatus('')}
+function voiceStatus(msg:string){
+ activeVoice=['Ouvindo…','Pensando…','Falando…'].includes(msg)
+ const mic=ui.querySelector<HTMLElement>('[data-a="mic"]')
+ if(mic)mic.textContent=activeVoice?'■ Parar':'🎙 Falar'
+ const hint=ui.querySelector<HTMLElement>('.listening')
+ if(hint)hint.textContent=msg
+}
+function slot(){return page==='home'&&s.run?.free?id+12:id}
+function current(){return (page==='album'||page==='result'?s.albumClothes[id]:undefined)??s.outfits[id%6]}
+function wear(n:number){
+ s.outfits[id%6]=n
+ if(page==='result'||page==='album')s.albumClothes[id]=n
+ save();draw()
+}
+function wardrobe(){
+ const look=page==='game'?s.run!.look:s.album[slot()]??request(id%12)
+ face.innerHTML=portrait(id,look,undefined,starCount(s),preview,true)
+ face.classList.add('full')
+ overlay.className='open closet'
+ overlay.innerHTML='<div class="panel"><div class="row">'+button('close','Voltar')+'<h2>Roupas</h2>'+button('wear','Usar','primary')+'</div>'+grid(outfits.map((o,i)=>button('cloth'+i,'<span style="color:'+colors[i]+'">♥ </span>'+o,i===preview?'selected':'')))+'</div>'
+}
+function voiceGate(){
+ const x=12+Math.floor(Math.random()*8),y=5+Math.floor(Math.random()*6)
+ modal('Para o responsável','<p>O microfone ouve uma frase por toque. O serviço de voz do aparelho ou navegador pode processar áudio pela internet. O jogo não guarda gravações nem transcrições. A Cloudflare recebe códigos da brincadeira e pode consultar a NVIDIA para escolher o tom da resposta.</p><p>Evite dados pessoais. Para permitir nesta sessão, resolva a conta e depois toque em Falar.</p><h2>'+x+' + '+y+' = ?</h2>'+grid([0,1,2].map(i=>{const z=x+y+i-(x%3);return button(z===x+y?'allow':'close',String(z))})))
+}
 function modal(title:string,html:string){
  overlay.className='open'
  overlay.innerHTML='<div class="modal"><header><h2>'+title+'</h2>'+button('close','✕')+'</header>'+html+'</div>'
 }
-function close(){overlay.className='';overlay.innerHTML=''}
+function close(){if(face.classList.contains('full')){face.classList.remove('full');draw()}overlay.className='';overlay.innerHTML=''}
 function header(home=false){
- return '<header>'+button(home?'sound':'home',home?(s.sound?'Som ✓':'Som ×'):'‹ Início')+button('shop',coin+s.coins+' ＋')+'</header>'
+ return '<div class="listening" role="status"></div><header>'+button(home?'sound':'home',home?(s.sound?'Som ✓':'Som ×'):'‹ Início')+button('closet','Roupas')+button('mic','🎙 Falar')+button('shop',coin+s.coins+' ＋')+'</header>'
 }
 function draw(){
  const r=page==='game'?s.run:null
  const slot=page==='home'&&s.run?.free?id+12:id
- face.innerHTML=portrait(id,r?.look??s.album[slot]??request(id),r??undefined,starCount(s))
+ face.innerHTML=portrait(id,r?.look??s.album[slot]??request(id),r??undefined,starCount(s),current(),page==='result'||page==='album')
+ face.classList.toggle('full',page==='result'||page==='album')
 }
 function home(){
  id=s.run?.level??(id%12)
- if(id>0&&!s.stars[id-1])id=Math.min(11,s.stars.filter(Boolean).length)
+ if(!s.run&&id>0&&!s.stars[id-1])id=Math.min(11,s.stars.filter(Boolean).length)
  page='home';close();draw()
  const n=s.run?.level??id
  ui.innerHTML=header(true)+'<h1>Beauty Studio</h1><div class="panel"><div class="row">'+button('prev','‹')+'<div style="min-width:205px"><small>'+(s.run?.free?'MODO LIVRE':'FASE '+(n+1)+' DE 12')+' • ★ '+starCount(s)+'/36</small><h2>'+clients[n%6][0]+'</h2></div>'+button('next','›')+'</div>'+
@@ -97,6 +126,18 @@ main.addEventListener('click',async e=>{
  const b=(e.target as Element).closest('button')
  if(!b||busy)return
  const a=b.dataset.a!,n=Number(a.match(/\d+$/)?.[0]||0),r=s.run
+ if(a==='mic'){
+ if(activeVoice){stop();return}
+ if(!voiceAllowed){voiceGate();return}
+ listen(id%6,current(),wear,voiceStatus)
+ return
+ }
+ stop()
+ if(a==='allow'){voiceAllowed=true;close();say('Toque em Falar para começar');return}
+ if(a==='closet'){preview=current();wardrobe();return}
+ if(a.startsWith('cloth')){preview=n;wardrobe();return}
+ if(a==='wear'){wear(preview);close();say(outfits[preview]+' • Look salvo!');return}
+ if(a==='sound')voiceAllowed=false
  if(s.sound&&a!=='sound')sound(8)
  if(a==='sound'){s.sound=!s.sound;save();home();if(s.sound)sound(9)}
  else if(a==='home'){id=r?.level??id;home()}
@@ -170,7 +211,7 @@ class Salon extends Phaser.Scene{
  lastX=x;lastY=y
  }
  this.input.on('pointerdown',(p:Phaser.Input.Pointer)=>{
- if(page!=='game'||!s.run||overlay.className)return
+ if(page!=='game'||!s.run||overlay.className||activeVoice)return
  origin=lastY=point(p).y;originX=lastX=point(p).x;active=true
  cursor.innerHTML=tool(s.run.step);move(p)
  })
@@ -181,6 +222,7 @@ class Salon extends Phaser.Scene{
  home()
  }
 }
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!Capacitor.isNativePlatform())stop()})
 function resize(){
  const style=getComputedStyle(document.body)
  const top=parseFloat(style.paddingTop),bottom=parseFloat(style.paddingBottom)

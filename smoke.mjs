@@ -72,6 +72,26 @@ await page.getByText(/Dourado • Rosa • Ondas/).waitFor()
 await click('‹ Início')
 await click('Continuar • Sabonete')
 await page.getByText(/Maya •/).waitFor()
+await action('closet')
+await action('cloth5')
+await action('wear')
+await page.reload()
+await action('closet')
+await page.locator('[data-a="cloth5"].selected').waitFor()
+await action('close')
+await page.evaluate(()=>{
+ window.SpeechRecognition=class {
+ start(){this.onresult({results:[[{transcript:'Quero o vestido de sereia'}]]})}
+ abort(){}
+ }
+ Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},getVoices(){return []},speak(u){window.spoken=u.text;u.onend()}}})
+})
+await action('mic')
+await action('allow')
+await action('mic')
+await page.waitForFunction(()=>window.spoken?.includes('Sereia'))
+await action('closet')
+await page.locator('[data-a="cloth2"].selected').waitFor()
 if(errors.length)throw Error(errors.join('; '))
 await page.close()
 }

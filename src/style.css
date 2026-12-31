@@ -63,3 +63,18 @@ output:empty{display:none}
 .modal{overscroll-behavior:contain}
 @media(prefers-reduced-motion:no-preference){.panel{animation:rise .2s ease-out}}
 @keyframes rise{from{transform:translateY(12px);opacity:.75}}
+
+section header{gap:5px;padding:13px 9px}
+section header button{padding:6px 8px;font-size:15px;white-space:nowrap}
+#portrait.full{top:94px;display:flex;justify-content:center;align-items:flex-start}
+#portrait.full svg{width:224px;filter:drop-shadow(0 5px 4px #69284535)}
+aside.closet{background:transparent;align-items:end}
+.closet .panel{padding:10px 15px}
+.closet .grid{margin:8px 0}
+.closet .row{justify-content:space-between}
+.closet .primary{padding:6px 18px}
+.closet .grid button{height:49px;font-size:14px}
+.listening:not(:empty){position:absolute;top:123px;left:50%;transform:translateX(-50%);background:#75225e;color:white;font-size:15px;padding:7px 14px;border-radius:22px;white-space:nowrap;z-index:4}
+.talking .mouth{transform-box:fill-box;transform-origin:center;animation:speak .19s infinite alternate}
+@keyframes speak{from{transform:scaleY(.7)}to{transform:scaleY(1.42)}}
+@media(prefers-reduced-motion:reduce){.talking .mouth{animation:none}}

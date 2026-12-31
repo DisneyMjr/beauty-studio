@@ -12,7 +12,7 @@ export const options=[
 export const dyes=[['#ff966c','#9964df','#42c8ad','#f7bb32','#388cef','#ec49ab'],['#f55287','#ff684e','#c61543','#8e214d','#af508b','#eb1468']]
 export const steps=['Sabonete','Algodão','Espinhas','Depilação','Hidratação','Sombra','Batom','Penteado']
 export const hints=['Espalhe o sabonete nas manchas','Passe o algodão nas bolhas','Toque nas espinhas para tirá-las','Aplique a cera e puxe para cima','Massageie as gotas com o dedo','Escolha a cor e pinte os dois olhos','Escolha o batom e deslize nos lábios','Escolha o estilo e penteie para baixo']
-export const fresh=()=>({coins:0,stars:Array<number>(12).fill(0),owned:[] as number[],sound:true,paused:null as Run|null,album:{} as Record<number,number[]>,run:null as Run|null})
+export const fresh=()=>({outfits:[0,1,2,3,4,5],albumClothes:{} as Record<number,number>,coins:0,stars:Array<number>(12).fill(0),owned:[] as number[],sound:true,paused:null as Run|null,album:{} as Record<number,number[]>,run:null as Run|null})
 export type Run={level:number,step:number,hits:number[],look:number[],free:boolean}
 export const start=(level:number,free=false):Run=>({level,step:free?5:0,hits:[],look:[0,0,level%3],free})
 export const request=(n:number)=>[n%3,(n+1+Math.floor(n/6))%3,(Math.floor(n/2)+1)%3]
@@ -28,7 +28,7 @@ export function finish(s:ReturnType<typeof fresh>){
  const matches=request(n).filter((v,i)=>v===r.look[i]).length
  const stars=r.free?0:1+Number(matches>=2)+Number(matches===3)
  const gain=r.free?0:10*stars+(s.stars[n]?0:25)
- s.coins+=gain;s.stars[n]=Math.max(s.stars[n],stars);s.album[r.free?12+n:n]=r.look.slice();s.run=r.free?s.paused:null
+ s.coins+=gain;s.stars[n]=Math.max(s.stars[n],stars);s.albumClothes[r.free?12+n:n]=s.outfits[n%6];s.album[r.free?12+n:n]=r.look.slice();s.run=r.free?s.paused:null
  s.paused=null
  return {stars,gain}
 }

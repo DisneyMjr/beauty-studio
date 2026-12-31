@@ -10,3 +10,11 @@ const path=root+'res/'+f
 const {width,height}=await sharp(path).metadata()
 await sharp('icon.svg').resize(width,height,{fit:f.includes('splash')?'contain':'cover',background:'#ffe0eb'}).png().toFile(path)
 }
+const java=root+'java/br/com/ilustre/beautystudio/'
+fs.copyFileSync('DollVoice.java',java+'DollVoice.java')
+edit(java+'MainActivity.java',s=>s.replace('extends BridgeActivity {',`extends BridgeActivity {
+ @Override public void onCreate(android.os.Bundle state){
+  registerPlugin(DollVoice.class);
+  super.onCreate(state);
+ }`))
+edit(root+'AndroidManifest.xml',s=>s.replace('<application', '<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent><intent><action android:name="android.speech.action.RECOGNIZE_SPEECH"/></intent></queries><application'))

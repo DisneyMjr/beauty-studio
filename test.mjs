@@ -59,3 +59,25 @@ test('Espuma permanece no local tocado',()=>{
  hit(r,148,149,0)
  assert.ok(portrait(0,r.look,r).includes('translate(148 149)"><ellipse'))
 })
+
+import {understand,answer} from './src/dialogue.ts'
+import service from './voice-worker.js'
+test('Falas e roupas das seis bonecas',()=>{
+ assert.equal(understand('Quero o vestido de sereia').item,2)
+ assert.equal(understand('Não quero a jardineira').change,false)
+ assert.equal(understand('Me conta uma história').topic,5)
+ assert.equal(understand('Como é o seu nome?').topic,13)
+ for(let d=0;d<6;d++){
+ for(let t=0;t<15;t++)for(let v=0;v<3;v++)assert.ok(answer(d,t,d,v).length>6)
+ for(let c=0;c<6;c++)assert.doesNotMatch(portrait(d,[0,0,1],undefined,36,c,true),/undefined|NaN/)
+ }
+})
+test('Serviço de voz recusa texto livre e origens externas',async()=>{
+ const call=(data,origin='https://disneymjr.github.io',env={NVIDIA_API_KEY:'mock'})=>{
+ const body=JSON.stringify(data)
+ return service.fetch(new Request('https://example.org/voice',{method:'POST',headers:{origin,'Content-Type':'application/json','Content-Length':String(body.length)},body}),env)
+ }
+ assert.equal((await call(['oi',1,1,1])).status,400)
+ assert.equal((await call([0,1,1,1],'https://example.org')).status,403)
+ assert.equal((await call([0,1,1,1],undefined,{})).status,503)
+})
