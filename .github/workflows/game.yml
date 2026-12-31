@@ -11,21 +11,20 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    if: github.event.head_commit.message != 'Configurar automação'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
       - run: npm install && npm test && npm run build
-      - run: npx playwright install chromium && node smoke.mjs
+      - run: node smoke.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
   pages:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       pages: write
       id-token: write
@@ -37,12 +36,12 @@ jobs:
         id: deploy
   android:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
       - uses: actions/setup-java@v4

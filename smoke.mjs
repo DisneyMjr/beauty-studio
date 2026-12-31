@@ -2,7 +2,7 @@ import {preview} from 'vite'
 import {chromium} from 'playwright'
 import {targets,start} from './src/model.ts'
 const server=await preview({preview:{port:4173,host:'127.0.0.1'}})
-const browser=await chromium.launch()
+const browser=await chromium.launch({channel:'chrome'})
 try{
 for(const w of [400,360,1280]){
 const page=await browser.newPage({viewport:{width:w,height:w===400?760:720},hasTouch:w===360})
