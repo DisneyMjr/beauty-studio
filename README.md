@@ -8,7 +8,7 @@ O progresso fica no dispositivo, separado por navegador e aplicativo. O modo off
 
 ## Desenvolvimento
 
-Node 24. Execute npm install, npm run dev, npm test e npm run build. Para testar o pacote web, execute npx playwright install chromium e node smoke.mjs. A arte vetorial interativa é gerada em src/art.ts. O fundo do salão foi criado com geração de imagem. O áudio é sintetizado localmente.
+Node 24. Execute npm install, npm run dev, npm test e npm run build. Para testar o pacote web, com o Google Chrome instalado, execute node smoke.mjs. A arte vetorial interativa é gerada em src/art.ts. O fundo do salão foi criado com geração de imagem. O áudio é sintetizado localmente.
 
 ## Android
 

@@ -162,7 +162,10 @@ class Salon extends Phaser.Scene{
  }
 }
 function resize(){
- const scale=Math.min(innerWidth/400,document.body.clientHeight/760)
+ const style=getComputedStyle(document.body)
+ const top=parseFloat(style.paddingTop),bottom=parseFloat(style.paddingBottom)
+ const scale=Math.min(innerWidth/400,(document.body.clientHeight-top-bottom)/760)
+ main.style.top='calc(50% + '+((top-bottom)/2)+'px)'
  main.style.transform='scale('+scale+')'
 }
 resize();window.addEventListener('resize',resize)
