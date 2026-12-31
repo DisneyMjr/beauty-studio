@@ -6,7 +6,7 @@ const browser=await chromium.launch({channel:'chrome'})
 try{
 for(const w of [400,360,1280]){
 const page=await browser.newPage({viewport:{width:w,height:w===400?760:720},hasTouch:w===360})
-page.on('pageerror',e=>console.error(e))
+const errors=[];page.on('pageerror',e=>errors.push(e.message))
 page.setDefaultTimeout(4500)
 await page.goto(server.resolvedUrls.local[0])
 const click=async t=>page.getByText(t,{exact:true}).click()
@@ -36,6 +36,32 @@ for(let step=0;step<8;step++){
 await page.getByText('Tudo como ela pediu!').waitFor()
 await click('Próxima fase')
 await page.getByText(/Maya •/).waitFor()
+await click('‹ Início')
+await click('Loja')
+const action=async name=>page.locator('[data-a="'+name+'"]').click()
+await action('buy3')
+await page.locator('[data-a="buy3"]:disabled').waitFor()
+await action('close')
+await click('Modo livre')
+await action('style0')
+await action('pick3')
+for(const step of [5,6,7]){
+ for(const [x,y] of targets({...start(0),step})){
+ const left=b.x+x*scale,top=b.y+(105+y)*scale
+ await page.mouse.move(left,top);await page.mouse.down()
+ if(step===7)await page.mouse.move(left,top+60*scale,{steps:5})
+ await page.mouse.up()
+ }
+}
+await page.getByText('Look salvo no álbum').waitFor()
+await click('Início')
+await click('Álbum')
+await action('view12')
+await page.getByText(/Dourado • Rosa • Ondas/).waitFor()
+await click('‹ Início')
+await click('Continuar • Sabonete')
+await page.getByText(/Maya •/).waitFor()
+if(errors.length)throw Error(errors.join('; '))
 await page.close()
 }
 }finally{await browser.close();server.httpServer.close()}

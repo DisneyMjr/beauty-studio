@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import './style.css'
-import {clients,options,dyes,steps,hints,fresh,start,request,price,buy,hit,finish,type Run} from './model.ts'
+import {beginSession,starCount,clients,options,dyes,steps,hints,fresh,request,price,buy,hit,finish,type Run} from './model.ts'
 import {portrait,tool} from './art.ts'
 import {sound} from './sound.ts'
 import {enabled,reward} from './ads.ts'
@@ -26,20 +26,38 @@ function header(home=false){
 }
 function draw(){
  const r=page==='game'?s.run:null
- face.innerHTML=portrait(id,r?.look??s.album[id]??request(id),r??undefined)
+ const slot=page==='home'&&s.run?.free?id+12:id
+ face.innerHTML=portrait(id,r?.look??s.album[slot]??request(id),r??undefined,starCount(s))
 }
 function home(){
+ id=s.run?.level??(id%12)
+ if(id>0&&!s.stars[id-1])id=Math.min(11,s.stars.filter(Boolean).length)
  page='home';close();draw()
  const n=s.run?.level??id
- ui.innerHTML=header(true)+'<h1>Beauty Studio</h1><div class="panel"><div class="row">'+button('prev','‹')+'<div style="min-width:205px"><small>FASE '+(n+1)+' DE 12</small><h2>'+clients[n%6][0]+'</h2></div>'+button('next','›')+'</div>'+
+ ui.innerHTML=header(true)+'<h1>Beauty Studio</h1><div class="panel"><div class="row">'+button('prev','‹')+'<div style="min-width:205px"><small>'+(s.run?.free?'MODO LIVRE':'FASE '+(n+1)+' DE 12')+' • ★ '+starCount(s)+'/36</small><h2>'+clients[n%6][0]+'</h2></div>'+button('next','›')+'</div>'+
  button('play',s.run?'Continuar • '+steps[s.run.step]:'Jogar agora','primary')+'<nav>'+button('levels','Fases')+button('free','Modo livre')+button('album','Álbum')+button('shop','Loja')+'</nav></div>'
+}
+function collection(){
+ const total=starCount(s)
+ return '<div class="awards">'+['Colar','Pérolas','Pingente','Brilhos'].map((label,i)=>{
+ const goal=(i+1)*9
+ return '<div class="'+(total>=goal?'earned':'')+'">'+(total>=goal?'✓ ':goal+' ★<br>')+label+'</div>'
+ }).join('')+'</div>'
 }
 function openLevels(mode:string){
  const free=mode==='free',album=mode==='album'
- modal(free?'Modo livre':album?'Meu álbum':'Escolha a fase',
- '<p>'+(free?'Crie um look sem precisar seguir pedidos.':album?'Seus últimos looks de cada fase.':'Ganhe até três estrelas por atendimento.')+'</p>'+
- grid(s.stars.slice(0,free?6:12).map((a,n)=>button((album?'view':free?'style':'level')+n,(n+1)+' • '+clients[n%6][0]+'<b>'+(album?s.album[n]?'Ver look':'Vazio':free?'Criar':a?'★'.repeat(a):n&&!s.stars[n-1]?'Fechada':'Jogar')+'</b>','',album?!s.album[n]:!free&&n>0&&!s.stars[n-1])))+
- (s.run&&!album?'<p>Escolher outra sessão substitui a atual.</p>':''))
+ if(album){
+ const tiles=(offset:number,count:number)=>grid(Array.from({length:count},(_,i)=>{
+ const n=offset+i
+ return button('view'+n,(offset?'':(i+1)+' • ')+clients[i%6][0]+'<b>'+(s.album[n]?'Ver look':'Vazio')+'</b>','',!s.album[n])
+ }))
+ modal('Meu álbum','<h3>Campanha</h3>'+tiles(0,12)+'<h3>Modo livre</h3>'+tiles(12,6))
+ return
+ }
+ modal(free?'Modo livre':'Escolha a fase',
+ '<p>'+(free?'Crie um look sem precisar seguir pedidos.':'Ganhe até três estrelas por atendimento.')+'</p>'+
+ (free?'':collection())+grid(s.stars.slice(0,free?6:12).map((a,n)=>button((free?'style':'level')+n,(n+1)+' • '+clients[n%6][0]+'<b>'+(free?'Criar':a?'★'.repeat(a):n&&!s.stars[n-1]?'Fechada':'Jogar')+'</b>','',!free&&n>0&&!s.stars[n-1])))+
+ (s.run?'<p>'+(free&&!s.run.free?'Sua fase ficará pausada.':'Começar outra fase substitui a sessão atual.')+'</p>':''))
 }
 function shop(){
  modal('Minha loja',coin+s.coins+' moedas'+options.map((row,i)=>'<h3>'+steps[5+i]+'</h3>'+grid(row.slice(3).map((label,j)=>{
@@ -48,7 +66,7 @@ function shop(){
  }))).join(''))
 }
 function begin(n:number,free=false){
- id=n;s.run=start(n,free);page='game';close();save();render()
+ id=n;beginSession(s,n,free);page='game';close();save();render()
 }
 function render(){
  const r=s.run!
@@ -66,7 +84,9 @@ function render(){
  '<div class="'+(i===7?'list':'row')+'">'+palette+'</div><small>'+(r.free?'Escolha o estilo que quiser':'Pedido de '+clients[id%6][0]+' • '+options[k][want[k]]+'  (+ bônus)')+'</small>')+'</div>'
 }
 function result(){
- const r=s.run!,score=finish(s)!
+ const r=s.run!,before=starCount(s),score=finish(s)!
+ if(r.free)id+=12
+ if(Math.floor(starCount(s)/9)>Math.floor(before/9))say(['','Colar liberado!','Pérolas liberadas!','Pingente liberado!','Brilhos liberados!'][Math.floor(starCount(s)/9)])
  save();page='result';bonus=enabled&&!r.free;draw()
  const perfect=score.stars===3
  ui.innerHTML=header()+'<div class="tag">'+clients[id%6][0]+' • '+(r.free?'Modo livre':'Fase '+(id+1))+'</div><div class="panel"><h2>'+(r.free?'Look salvo no álbum':perfect?'Tudo como ela pediu!':'Look concluído!')+'</h2>'+
@@ -91,7 +111,7 @@ main.addEventListener('click',async e=>{
  }
  else if(a==='play'){if(r){page='game';id=r.level;render()}else begin(id)}
  else if(a==='advance')begin(id+1)
- else if(a.startsWith('retry'))begin(id,!!n)
+ else if(a.startsWith('retry'))begin(id%12,!!n)
  else if(a.startsWith('style')||a.startsWith('level'))begin(n,a.startsWith('style'))
  else if(a.startsWith('view')){
  close();id=n;page='album';draw()
@@ -116,7 +136,7 @@ class Salon extends Phaser.Scene{
  const burst=this.add.particles(0,0,'star',{emitting:false,speed:{min:55,max:150},gravityY:100,lifespan:550,scale:{start:1.25,end:0},tint:[0xffef90,0xffffff,0xff95c8]})
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)dust.stop()
  const cursor=document.createElement('div');cursor.className='float';main.append(cursor)
- let origin=0,lastX=0,lastY=0,active=false
+ let originX=0,origin=0,lastX=0,lastY=0,active=false
  const stop=()=>{active=false;cursor.innerHTML=''}
  const point=(p:Phaser.Input.Pointer)=>{
  const rect=this.game.canvas.getBoundingClientRect()
@@ -130,11 +150,11 @@ class Salon extends Phaser.Scene{
  const {x,y}=point(p),step=r.step
  cursor.style.left=x+'px';cursor.style.top=(y+105)+'px'
  const distance=Math.hypot(x-lastX,y-lastY)
- const count=Math.max(1,Math.ceil(distance/9))
+ const count=Math.min(100,Math.max(1,Math.ceil(distance/9)))
  for(let j=1;j<=count;j++){
  const dx=lastX+(x-lastX)*j/count,dy=lastY+(y-lastY)*j/count
  const drag=[3,4,7].includes(step)
- if(hit(r,dx,drag?origin:dy,dy-origin)){
+ if(hit(r,drag?originX:dx,drag?origin:dy,dy-origin)){
  if(s.sound)sound(step)
  burst.explode(10,dx,dy+105)
  if(r.step!==step){
@@ -151,7 +171,7 @@ class Salon extends Phaser.Scene{
  }
  this.input.on('pointerdown',(p:Phaser.Input.Pointer)=>{
  if(page!=='game'||!s.run||overlay.className)return
- origin=lastY=point(p).y;lastX=point(p).x;active=true
+ origin=lastY=point(p).y;originX=lastX=point(p).x;active=true
  cursor.innerHTML=tool(s.run.step);move(p)
  })
  this.input.on('pointermove',move)

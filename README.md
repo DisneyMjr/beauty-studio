@@ -2,7 +2,9 @@
 
 [Jogar no navegador](https://disneymjr.github.io/beauty-studio/) · [APK de teste](https://github.com/DisneyMjr/beauty-studio/releases/latest)
 
-Atenda seis clientes em 12 fases. Clique ou toque nos círculos, arraste para cima com a cera, massageie as gotas e penteie para baixo. A ferramenta já está selecionada. Cada fase dá 10 moedas por estrela e mais 25 na primeira conclusão. Combine dois pedidos para ganhar duas estrelas ou acerte os três para ganhar três. O modo livre guarda a criação no álbum sem conceder moedas.
+Atenda seis clientes em 12 fases. Clique ou toque nos círculos, arraste para cima com a cera, massageie as gotas e penteie para baixo. A ferramenta já está selecionada. Cada fase dá 10 moedas por estrela e mais 25 na primeira conclusão. Combine dois pedidos para ganhar duas estrelas ou acerte os três para ganhar três. O modo livre guarda a criação no álbum em seis espaços separados, sem conceder moedas. Ao terminar uma criação livre, volte ao início para retomar o atendimento pausado.
+
+A tela Fases mostra as recompensas automáticas. Com 9 estrelas você ganha um colar, com 18 ganha pérolas, com 27 ganha um pingente e com 36 libera brilhos. Cada cliente tem seu próprio acessório de cabelo. Os itens da loja são opcionais. É possível conquistar todas as estrelas com os itens iniciais.
 
 O progresso fica no dispositivo, separado por navegador e aplicativo. O modo offline web exige uma primeira visita completa com internet. Limpar dados apaga o progresso.
 

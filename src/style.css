@@ -55,3 +55,11 @@ output:empty{display:none}
 @keyframes blink{0%,94%,98%,100%{transform:scaleY(1)}96%{transform:scaleY(.07)}}
 @keyframes enter{from{transform:scale(.9);opacity:.3}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.awards{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:12px}
+.awards div{display:grid;place-items:center;border-radius:14px;background:#f1e2ef;color:#805775;font-size:13px;padding:7px 0}
+.awards .earned{background:#ffe49b;color:#805022}
+.modal h3{margin:12px 0 4px}
+.modal{overscroll-behavior:contain}
+@media(prefers-reduced-motion:no-preference){.panel{animation:rise .2s ease-out}}
+@keyframes rise{from{transform:translateY(12px);opacity:.75}}
