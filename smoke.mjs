@@ -9,6 +9,7 @@ const page=await browser.newPage({viewport:{width:w,height:w===400?760:720},hasT
 const errors=[];page.on('pageerror',e=>errors.push(e.message))
 page.setDefaultTimeout(4500)
 await page.goto(server.resolvedUrls.local[0])
+const touch=w===360?await page.context().newCDPSession(page):null
 const click=async t=>page.getByText(t,{exact:true}).click()
 await click('Jogar agora')
 const b=await page.locator('main').boundingBox()
@@ -19,7 +20,14 @@ for(let step=0;step<8;step++){
  if(step===7)await click('Coques')
  for(const [x,y] of targets({...start(0),step})){
  const a=b.x+x*scale,c=b.y+(105+y)*scale
- if(w===360&&![3,4,7].includes(step))await page.touchscreen.tap(a,c)
+ if(touch&&[3,4,7].includes(step)){
+ const send=(type,y)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:a,y}]})
+ await send('touchStart',c)
+ for(let j=1;j<=4;j++)await send('touchMove',c+(step===3?-12:15)*scale*j)
+ await send('touchEnd',c)
+ await page.waitForTimeout(70)
+ }
+ else if(touch)await page.touchscreen.tap(a,c)
  else{
  await page.mouse.move(a,c)
  await page.mouse.down()

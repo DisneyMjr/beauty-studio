@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "test": "node --test test.mjs",
+    "posttest": "node audit.mjs",
     "build": "tsc --noEmit && vite build",
     "android": "npm run build && cap add android && node native.mjs && cap sync android"
   },
@@ -21,7 +22,7 @@
     "@capacitor/cli": "8",
     "vite": "7",
     "typescript": "5.9.3",
-    "playwright": "1.56.1",
-    "sharp": "0.34.5"
+    "playwright": "^1.56.1",
+    "sharp": "^0.34.5"
   }
 }

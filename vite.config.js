@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import sharp from 'sharp'
-export default {base:'./',plugins:[{name:'offline',async buildStart(){
+export default {base:'./',build:{rollupOptions:{output:{manualChunks:{phaser:['phaser']}}}},plugins:[{name:'offline',async buildStart(){
 fs.mkdirSync('public',{recursive:true})
 await sharp('salon.png').resize(850).webp({quality:86}).toFile('public/salon.webp')
 for(const n of [192,512])await sharp('icon.svg').resize(n).png().toFile('public/'+n+'.png')
