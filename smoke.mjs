@@ -6,7 +6,8 @@ const browser=await chromium.launch({channel:'chrome'})
 try{
 for(const w of [400,360,1280]){
 const page=await browser.newPage({viewport:{width:w,height:w===400?760:720},hasTouch:w===360})
-const errors=[];page.on('pageerror',e=>errors.push(e.message))
+const errors=[];page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)})
+page.on('requestfailed',r=>console.warn(r.url(),r.failure()))
 page.setDefaultTimeout(4500)
 await page.goto(server.resolvedUrls.local[0])
 const touch=w===360?await page.context().newCDPSession(page):null
@@ -36,7 +37,9 @@ for(let step=0;step<8;step++){
  }
  }
  if(step===2){
+ await page.getByText('Depilação',{exact:true}).waitFor()
  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
+ await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
  await page.context().setOffline(true);await page.reload()
  await click('Continuar • Depilação')
  }
