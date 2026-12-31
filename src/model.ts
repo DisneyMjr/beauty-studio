@@ -1,5 +1,5 @@
 export const clients=[
- ['Luna','#ffcca9','#dc806e','#793345','#ea8656','#509790','Ensaio no jardim'],
+ ['Valentina','#ffcca9','#dc806e','#793345','#ea8656','#509790','Ensaio no jardim'],
  ['Maya','#ac6247','#6d3330','#321c38','#904359','#a86d38','Noite de estreia'],
  ['Yumi','#ffdec3','#e99a82','#232044','#6655aa','#655291','Show de verão'],
  ['Nina','#e8a173','#ae5645','#77214d','#ed5b8b','#679055','Baile das flores'],
