@@ -81,3 +81,28 @@ test('Serviço de voz recusa texto livre e origens externas',async()=>{
  assert.equal((await call([0,1,1,1],'https://example.org')).status,403)
  assert.equal((await call([0,1,1,1],undefined,{})).status,503)
 })
+
+import {memory,intent,respond} from './src/companion.ts'
+import {pigment,color,remember} from './src/model.ts'
+test('Mistura preservada no álbum sem depender da lista de favoritas',()=>{
+ const s=fresh()
+ const blue=pigment(240,100,50)
+ assert.equal(color(0,blue),'#0000ff')
+ assert.equal(color(1,pigment(20,0,0)),'#000000')
+ s.run=start(0,true);s.run.look=[blue,blue,0];s.run.step=8;finish(s)
+ for(let i=0;i<12;i++)s.favorites=remember(s.favorites,pigment(i*10,70,50))
+ assert.equal(s.favorites.length,8)
+ assert.ok(portrait(0,s.album[12]).includes('#0000ff'))
+})
+test('Memória, sugestão, confirmação, história e despedida',()=>{
+ const m=memory()
+ const talk=t=>respond(0,0,m,intent(t,m),0)
+ talk('Minha cor favorita é azul')
+ assert.match(talk('Você lembra da minha cor?'),/azul/)
+ assert.match(talk('Sim'),/Posso vestir/)
+ assert.equal(intent('sim',m).change,true)
+ assert.match(talk('Uma história'),/ponte/)
+ assert.match(talk('barco'),/velas/)
+ assert.match(talk('voar'),/Fim/)
+ talk('Tchau');assert.equal(m.favorite,-1)
+})

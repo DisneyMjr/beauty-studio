@@ -1,4 +1,4 @@
-import {clients,dyes,targets,type Run} from './model.ts'
+import {clients,color,targets,type Run} from './model.ts'
 const path=(d:string,f:string,extra='')=>'<path d="'+d+'" fill="'+f+'" '+extra+'/>'
 const oval=(x:number,y:number,w:number,h:number,c:string,o=1)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="'+c+'" opacity="'+o+'"/>'
 const line=(d:string,c:string,w:number)=>path(d,'none','stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"')
@@ -12,7 +12,7 @@ export function portrait(id:number,look:number[],r?:Run,stars=0,outfit=id%6,full
  const hair='url(#mane)',face='url(#skin)',pink='#ff729e'
  const back=h===3?pair(()=>Array.from({length:11},(_,i)=>oval(78+29*Math.cos(i*.91),86+i*31,59,62,hair)).join('')):h===2?path('M53 167Q200 -94 347 167L366 346Q200 395 34 346Z',hair):h===0||h>=4?pair(()=>path(h===4?'M200 23Q62 4 52 196L30 471H203Z':'M201 28Q61 7 56 163C65 288 -2 296 42 353Q-12 419 71 438Q35 411 70 406Q92 470 201 456Z',hair)):''
  const buns=h===1?pair(()=>oval(86,84,68,68,hair)+line('M35 77Q46 29 98 32',light,7)+line('M98 23Q44 62 61 129',dark,4)):h<0?oval(200,61,82,55,hair):''
- const lips=step>6?dyes[1][lip]:'#df726f'
+ const lips=step>6?color(1,lip):'#df726f'
  const gem=['#ec4888','#63e6d0','#c49bff','#799cff','#ff955f','#f65981'][id%6]
  const flower=(x:number,y:number,size:number)=>'<g transform="translate('+x+' '+y+') scale('+size+')">'+Array.from({length:5},(_,i)=>'<g transform="rotate('+i*72+')">'+oval(0,-11,8,12,'#fff9e8')+oval(0,-8,5,7,gem,.65)+'</g>').join('')+oval(0,0,7,7,'#ffbd43')+star(1,-2,.35)+'</g>'
  const clips=[
@@ -27,7 +27,7 @@ export function portrait(id:number,look:number[],r?:Run,stars=0,outfit=id%6,full
  (stars>=18?pair(()=>Array.from({length:7},(_,i)=>oval(149+i*7,395+i*4-i*i*.26,4,4,'#fff9e5')).join('')):'')+
  (stars>=27?path('M187 410L200 402L213 410L200 425Z',gem,'stroke="#ffdf91" stroke-width="3"')+star(198,410,.55):''):''
  const eyes=pair(i=>'<g class="eye">'+
- (step>5||step===5&&hits.includes(i)?path('M93 237Q123 169 181 233Q144 211 93 237',dyes[0][shadow])+star(129,214,.55)+star(118,219,.28):'')+
+ (step>5||step===5&&hits.includes(i)?path('M93 237Q123 169 181 233Q144 211 93 237',color(0,shadow))+star(129,214,.55)+star(118,219,.28):'')+
  path('M99 234Q145 193 179 244Q134 276 99 234','#fff9f6')+
  oval(141,237,23,24,'#331d33')+oval(141,239,20,21,'url(#iris)')+oval(142,234,13,17,'#251627')+
  oval(133,227,7,7,'white')+oval(151,245,3,3,'white')+star(137,251,.32)+
@@ -51,7 +51,7 @@ export function portrait(id:number,look:number[],r?:Run,stars=0,outfit=id%6,full
  eyes+line('M192 291Q200 297 208 291',shade,3)+oval(198,281,5,3,'#fff6db',.6)+
  (id%3===0?pair(()=>oval(143,283,2,2,shade)+oval(157,279,2,2,shade)+oval(166,285,2,2,shade)):'')+
  '<g class="mouth">'+path('M161 319Q183 314 192 314L200 317L208 314Q219 314 239 319Q201 357 161 319',lips)+
- (step===6?hits.map(i=>path(i?'M200 317L208 314L239 319Q222 338 200 338':'M200 317L192 314L161 319Q178 338 200 338',dyes[1][lip])).join(''):'')+
+ (step===6?hits.map(i=>path(i?'M200 317L208 314L239 319Q222 338 200 338':'M200 317L192 314L161 319Q178 338 200 338',color(1,lip))).join(''):'')+
  line('M163 319Q200 330 237 319','#952d47',2)+line('M193 331h13','#ffd4cf',3)+'</g>'+
  pair(()=>oval(72,291,9,9,'#ffd060')+oval(70,289,4,4,'white')+path('M72 298Q49 323 72 327Q95 323 72 298','#fff2bf')+star(71,311,.65))+
  (h<0?pair(()=>path('M200 95Q103 105 79 240Q18 87 200 44Z',hair))+line('M70 181C83 15 317 15 330 181','#ff98ae',26)+line('M67 178C83 9 317 9 333 178','#ffe5d9',6)+

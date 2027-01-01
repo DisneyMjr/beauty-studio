@@ -13,7 +13,6 @@
   "dependencies": {
     "@capacitor/core": "8",
     "@capacitor/android": "8",
-    "@capacitor-community/admob": "8",
     "phaser": "3.90.0",
     "@fontsource/nunito": "5",
     "@fontsource/pacifico": "5"

@@ -1,13 +1,8 @@
-import {Capacitor} from '@capacitor/core'
-export const enabled=Capacitor.getPlatform()==='android'&&import.meta.env.VITE_TEST_ADS==='true'
+import {Capacitor,registerPlugin} from '@capacitor/core'
+const plugin=registerPlugin<{show():Promise<{earned:boolean}>,privacy():Promise<void>}>('StudioAds')
+export const enabled=Capacitor.getPlatform()==='android'
+export const demo=import.meta.env.VITE_AD_MODE!=='live'
 export async function reward(){
- if(!enabled)return false
- const {AdMob}=await import('@capacitor-community/admob')
- await AdMob.initialize({initializeForTesting:true})
- const info=await AdMob.requestConsentInfo()
- if(info.isConsentFormAvailable&&info.status==='REQUIRED')await AdMob.showConsentForm()
- if(!(await AdMob.requestConsentInfo()).canRequestAds)return false
- await AdMob.prepareRewardVideoAd({adId:'ca-app-pub-3940256099942544/5224354917',isTesting:true})
- const result=await AdMob.showRewardVideoAd()
- return result.amount>0
+ return enabled&&navigator.onLine&&(await plugin.show()).earned===true
 }
+export function privacy(){return plugin.privacy()}

@@ -16,7 +16,7 @@ Node 24. Execute npm install, npm run dev, npm test e npm run build. Para testar
 
 Com JDK 21 e Android SDK, use npm run android na primeira configuração e depois npm run build e npx cap sync android. O projeto nativo é gerado. Rode ./gradlew assembleDebug bundleRelease na pasta android. O Actions publica o APK debug e mantém o AAB sem assinatura nos artefatos. As chaves de debug dos executores são temporárias.
 
-O AdMob vem desativado. Para testar apenas no Android, defina VITE_TEST_ADS=true durante o build. O bônus opcional usa os IDs de demonstração e só é creditado após retorno de recompensa. Antes da publicação, configure IDs próprios no manifesto gerado e na unidade em src/ads.ts, ajuste o modo de teste, consentimento, opções de privacidade e público-alvo. Revise políticas para crianças, privacidade e segurança de dados, valide o identificador br.com.ilustre.beautystudio, assine o AAB com a chave de upload privada e teste em dispositivos reais. Nunca envie chaves ao repositório.
+O APK de desenvolvimento usa o vídeo premiado de teste do Google. Após a fase, um adulto pode confirmar a exibição opcional para receber 20 moedas. A solicitação usa tratamento infantil, classificação G e UMP. O manifesto remove AD_ID. Para uma compilação de produção, forneça VITE_AD_MODE=live, ADMOB_APP_ID e ADMOB_REWARD_ID ao comando npm run android em uma instalação limpa. Os dois IDs devem pertencer ao mesmo editor. Valide consentimento, políticas infantis, app-ads.txt e assinatura antes da distribuição. Não clique em anúncios reais para testar.
 
 ## Roupas e voz
 
@@ -25,3 +25,9 @@ Toque em Roupas, escolha o conjunto e confirme em Usar. Cada boneca guarda uma e
 O Chrome usa reconhecimento e síntese de voz do navegador. O Android abre o reconhecedor do sistema e usa TextToSpeech em pt-BR. Pode ser preciso instalar vozes ou usar internet. O serviço de fala do sistema pode processar áudio remotamente. O jogo não salva falas e não envia transcrição à NVIDIA. O serviço beauty-voz recebe quatro números (personagem, tema, roupa, tema anterior). O Worker usa o IP temporariamente para limite de chamadas por instância. A NVIDIA recebe apenas categorias do jogo. O modelo nvidia/nemotron-3-ultra-550b-a55b escolhe entre três estilos de resposta. Só frases locais previamente escritas podem ser faladas. Sem serviço, o jogo escolhe localmente.
 
 O código do Worker está em voice-worker.js. Configure NVIDIA_API_KEY como segredo do Worker na Cloudflare. Não use variáveis VITE para chaves. Para uso público em escala, configure limites globais no provedor, revise consentimento parental, políticas infantis e tratamento de dados dos serviços de voz.
+
+## Ateliê e histórias
+
+Na etapa Sombra ou Batom, toque em Criar. Ajuste o tom, a intensidade e a luz. Usar aplica a escolha e salva as últimas oito cores no aparelho. A prévia não altera o álbum. Para criar sem seguir pedidos, escolha Modo livre.
+
+Experimente "Minha cor favorita é azul", "Você lembra da minha cor?", "Me sugere uma roupa", "Sim", "Me conta uma história", "Barco", "Voar" ou "Me dá uma dica". Cada personagem tem memória temporária própria e perde as preferências ao dizer tchau ou encerrar o jogo. A voz depende do motor do aparelho, com preferência por vozes infantis disponíveis no navegador e ajustes de tom e ritmo. Nenhuma gravação infantil foi usada.

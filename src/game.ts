@@ -1,10 +1,10 @@
 import Phaser from 'phaser'
 import './style.css'
-import {beginSession,starCount,clients,options,dyes,steps,hints,fresh,request,price,buy,hit,finish,type Run} from './model.ts'
-import {listen,stopVoice} from './voice.ts'
+import {label,color,pigment,custom,remember,beginSession,starCount,clients,options,dyes,steps,hints,fresh,request,price,buy,hit,finish,type Run} from './model.ts'
+import {listen,stopVoice,forget} from './voice.ts'
 import {portrait,tool,outfits,colors} from './art.ts'
 import {sound} from './sound.ts'
-import {enabled,reward} from './ads.ts'
+import {enabled,reward,demo,privacy} from './ads.ts'
 import {Capacitor} from '@capacitor/core'
 const el=(s:string)=>document.querySelector<HTMLElement>(s)!
 const main=el('main'),ui=el('section'),face=el('#portrait'),overlay=el('aside'),toast=el('output')
@@ -88,8 +88,35 @@ function openLevels(mode:string){
  (free?'':collection())+grid(s.stars.slice(0,free?6:12).map((a,n)=>button((free?'style':'level')+n,(n+1)+' • '+clients[n%6][0]+'<b>'+(free?'Criar':a?'★'.repeat(a):n&&!s.stars[n-1]?'Fechada':'Jogar')+'</b>','',!free&&n>0&&!s.stars[n-1])))+
  (s.run?'<p>'+(free&&!s.run.free?'Sua fase ficará pausada.':'Começar outra fase substitui a sessão atual.')+'</p>':''))
 }
+let mixed=0
+function mix(value?:number){
+ const r=s.run!,k=r.step-5
+ if(k<0||k>1)return
+ const hex=color(k,value??r.look[k])
+ const [red,green,blue]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)
+ const hi=Math.max(red,green,blue),lo=Math.min(red,green,blue),delta=hi-lo,L=(hi+lo)/2
+ const H=delta?((hi===red?(green-blue)/delta:hi===green?2+(blue-red)/delta:4+(red-green)/delta)*60+360)%360:0
+ const S=delta?delta/(1-Math.abs(2*L-1)):0
+ const range=(name:string,cls:string,max:number,v:number)=>'<label>'+name+'<input type="range" class="'+cls+'" min="0" max="'+max+'" value="'+Math.round(v)+'"></label>'
+ overlay.className='open blend'
+ overlay.innerHTML='<div class="panel"><div class="row">'+button('cancelMix','Voltar')+'<h2>'+steps[r.step]+'</h2><span class="sample"></span>'+button('useMix','Usar','primary')+'</div>'+
+ range('Tom','hue',360,H)+range('Intensidade','sat',100,S*100)+range('Luz','light',100,L*100)+
+ '<small>Minhas cores • últimas 8</small><div class="saved">'+(s.favorites.filter(custom).map((v,i)=>'<button class="swatch" data-a="fav'+v+'" aria-label="Cor salva '+(i+1)+'" style="background:'+color(k,v)+'"></button>').join('')||'Use uma cor para salvar aqui.')+'</div></div>'
+ function previewColor(exact?:number){
+ const [h,sat,l]=Array.from(overlay.querySelectorAll('input'),x=>Number(x.value))
+ mixed=exact??pigment(h,sat,l)
+ el('.sample').style.background=color(k,mixed)
+ el('.sat').style.background='linear-gradient(to right,#888,hsl('+h+' 100% 50%))'
+ el('.light').style.background='linear-gradient(to right,#000,hsl('+h+' '+sat+'% 50%),#fff)'
+ const look=r.look.slice();look[k]=mixed
+ face.innerHTML=portrait(id,look,{...r,step:r.step+1,hits:[]},starCount(s),current())
+ face.querySelectorAll('.pulse,.arrow').forEach(node=>node.remove())
+ }
+ overlay.querySelectorAll('input').forEach(input=>input.oninput=()=>previewColor())
+ previewColor(value)
+}
 function shop(){
- modal('Minha loja',coin+s.coins+' moedas'+options.map((row,i)=>'<h3>'+steps[5+i]+'</h3>'+grid(row.slice(3).map((label,j)=>{
+ modal('Minha loja',(enabled?button('privacy','Privacidade dos anúncios','ad')+'<br>':'')+coin+s.coins+' moedas'+options.map((row,i)=>'<h3>'+steps[5+i]+'</h3>'+grid(row.slice(3).map((label,j)=>{
  const k=6*i+j+3
  return button('buy'+k,(i<2?'<span style="color:'+dyes[i][j+3]+'">● </span>':'')+label+'<b>'+(s.owned.includes(k)?'Seu ✓':coin+price(k))+'</b>','',s.owned.includes(k))
  }))).join(''))
@@ -108,9 +135,9 @@ function render(){
  }).join('')
  ui.innerHTML=header()+'<div class="tag">'+clients[id%6][0]+' • '+(r.free?'Modo livre':(id>=6?'Gala • ':'')+clients[id%6][6])+'</div><div class="panel">'+
  '<progress max="'+(r.free?3:8)+'" value="'+(i+1-(r.free?5:0))+'"></progress>'+
- '<div class="row">'+(i<5?'<div class="tool">'+tool(i)+'</div>':'')+'<div><h2>'+steps[i]+(i>=5&&i<7?' • '+options[k][v]:'')+'</h2><p>'+hints[i]+'</p></div></div>'+
+ '<div class="row">'+(i<5?'<div class="tool">'+tool(i)+'</div>':'')+'<div><h2>'+steps[i]+(i>=5&&i<7?' • '+label(k,v):'')+'</h2><p>'+hints[i]+'</p></div></div>'+
  (i<5?'<nav>'+steps.map((a,j)=>'<div style="width:36px;opacity:'+(i===j?1:.38)+'">'+(j<i?'✓':tool(j))+'</div>').join('')+'</nav>':
- '<div class="'+(i===7?'list':'row')+'">'+palette+'</div><small>'+(r.free?'Escolha o estilo que quiser':'Pedido de '+clients[id%6][0]+' • '+options[k][want[k]]+'  (+ bônus)')+'</small>')+'</div>'
+ '<div class="'+(i===7?'list':'mixRow')+'">'+palette+(i===7?'':button('mix','Criar','create'))+'</div><small>'+(r.free?'Escolha o estilo que quiser':'Pedido de '+clients[id%6][0]+' • '+options[k][want[k]]+'  (+ bônus)')+'</small>')+'</div>'
 }
 function result(){
  const r=s.run!,before=starCount(s),score=finish(s)!
@@ -120,7 +147,7 @@ function result(){
  const perfect=score.stars===3
  ui.innerHTML=header()+'<div class="tag">'+clients[id%6][0]+' • '+(r.free?'Modo livre':'Fase '+(id+1))+'</div><div class="panel"><h2>'+(r.free?'Look salvo no álbum':perfect?'Tudo como ela pediu!':'Look concluído!')+'</h2>'+
  (r.free?'':'<div class="row"><span class="stars">'+'★'.repeat(score.stars)+'☆'.repeat(3-score.stars)+'</span> +'+score.gain+' '+coin+'</div>')+
- '<small>'+r.look.map((a,i)=>options[i][a]).join(' • ')+'</small><div class="row">'+button('retry'+Number(r.free),'Refazer')+button(r.free||id===11?'home':'advance',r.free||id===11?'Início':'Próxima fase','primary')+'</div>'+(bonus?button('bonus','Ver anúncio de teste • +20'):'')+'</div>'
+ '<small>'+r.look.map((a,i)=>label(i,a)).join(' • ')+'</small><div class="row">'+button('retry'+Number(r.free),'Refazer')+button(r.free||id===11?'home':'advance',r.free||id===11?'Início':'Próxima fase','primary')+'</div>'+(bonus?button('bonus',demo?'Anúncio de teste • +20 moedas':'Anúncio opcional • +20 moedas','ad'):'')+'</div>'
 }
 main.addEventListener('click',async e=>{
  const b=(e.target as Element).closest('button')
@@ -129,15 +156,19 @@ main.addEventListener('click',async e=>{
  if(a==='mic'){
  if(activeVoice){stop();return}
  if(!voiceAllowed){voiceGate();return}
- listen(id%6,current(),wear,voiceStatus)
+ listen(id%6,current(),wear,voiceStatus,page==='game'&&r?r.step:-1,id,!!r?.free)
  return
  }
  stop()
+ if(a==='mix'){mix();return}
+ if(a.startsWith('fav')){mix(n);return}
+ if(a==='cancelMix'){close();draw();return}
+ if(a==='useMix'&&r){s.favorites=remember(s.favorites,mixed);r.look[r.step-5]=mixed;r.hits=[];close();save();render();return}
  if(a==='allow'){voiceAllowed=true;close();say('Toque em Falar para começar');return}
  if(a==='closet'){preview=current();wardrobe();return}
  if(a.startsWith('cloth')){preview=n;wardrobe();return}
  if(a==='wear'){wear(preview);close();say(outfits[preview]+' • Look salvo!');return}
- if(a==='sound')voiceAllowed=false
+ if(a==='sound'){voiceAllowed=false;forget()}
  if(s.sound&&a!=='sound')sound(8)
  if(a==='sound'){s.sound=!s.sound;save();home();if(s.sound)sound(9)}
  else if(a==='home'){id=r?.level??id;home()}
@@ -156,16 +187,27 @@ main.addEventListener('click',async e=>{
  else if(a.startsWith('style')||a.startsWith('level'))begin(n,a.startsWith('style'))
  else if(a.startsWith('view')){
  close();id=n;page='album';draw()
- ui.innerHTML=header()+'<div class="panel"><h2>'+clients[id%6][0]+'</h2><p>'+s.album[n].map((v,i)=>options[i][v]).join(' • ')+'</p>'+button('album','Voltar ao álbum','primary')+'</div>'
+ ui.innerHTML=header()+'<div class="panel"><h2>'+clients[id%6][0]+'</h2><p>'+s.album[n].map((v,i)=>label(i,v)).join(' • ')+'</p>'+button('album','Voltar ao álbum','primary')+'</div>'
  }
  else if(a.startsWith('buy')){
  if(buy(s,n)){save();if(page==='home')home();else if(page==='game')render();else ui.querySelector('header button:last-child')!.innerHTML=coin+s.coins+' ＋';shop();say('Item desbloqueado!')}
  else say('Jogue mais fases para ganhar moedas')
  }
  else if(a.startsWith('pick')&&r){r.look[r.step-5]=n;r.hits=[];save();render()}
- else if(a==='bonus'&&bonus){
+ else if(a==='privacy'){try{await privacy()}catch{say('Sem opções de anúncios disponíveis')}}
+ else if(a==='bonus'&&bonus&&page==='result'){
+ const x=13+Math.floor(Math.random()*8),y=6+Math.floor(Math.random()*6)
+ modal('Para o responsável','<p>Assistir a um anúncio '+(demo?'de teste ':'')+'até o fim dá 20 moedas. É opcional. Para continuar sem anúncio, toque em Voltar.</p><h2>'+x+' + '+y+' = ?</h2>'+grid([0,1,2].map(i=>button(i===x%3?'adOK':'close',String(x+y+i-x%3))))+button('close','Voltar'))
+ }
+ else if(a==='adOK'&&bonus&&page==='result'){
+ modal('Anúncio opcional','<p>Assistir até o fim para receber 20 moedas?</p><br>'+button('watch','Assistir')+' '+button('close','Voltar'))
+ }
+ else if(a==='watch'&&bonus&&page==='result'){
+ close()
+ const offer=el('[data-a="bonus"]')
+ offer.textContent='Carregando anúncio…'
  busy=true
- try{if(await reward()){bonus=false;s.coins+=20;save();b.remove();ui.querySelector('header button:last-child')!.innerHTML=coin+s.coins+' ＋';say('Você ganhou 20 moedas!')}else say('Bônus indisponível')}catch{say('Anúncio indisponível')}finally{busy=false}
+ try{if(await reward()){bonus=false;s.coins+=20;save();offer.remove();ui.querySelector('header button:last-child')!.innerHTML=coin+s.coins+' ＋';say('Você ganhou 20 moedas!')}else say('Bônus indisponível')}catch{say('Anúncio indisponível')}finally{busy=false;if(bonus)offer.textContent='Anúncio opcional • +20 moedas'}
  }
 })
 class Salon extends Phaser.Scene{

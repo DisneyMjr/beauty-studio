@@ -78,3 +78,19 @@ aside.closet{background:transparent;align-items:end}
 .talking .mouth{transform-box:fill-box;transform-origin:center;animation:speak .19s infinite alternate}
 @keyframes speak{from{transform:scaleY(.7)}to{transform:scaleY(1.42)}}
 @media(prefers-reduced-motion:reduce){.talking .mouth{animation:none}}
+
+.mixRow{display:flex;gap:6px;align-items:center;justify-content:center}
+.mixRow .swatch{width:41px;height:41px}
+.mixRow .create{padding:5px 9px;font-size:14px}
+aside.blend{background:transparent;align-items:end}
+.blend .panel{height:288px;padding:10px 16px 18px}
+.blend label{display:grid;grid-template-columns:73px 1fr;gap:8px;text-align:left;align-items:center;font-size:14px}
+.blend input{appearance:none;height:23px;width:100%;border-radius:20px;touch-action:none;margin:0;box-shadow:inset 0 2px 4px #50254d40}
+.blend input::-webkit-slider-thumb{appearance:none;background:white;border:3px solid #75225e;border-radius:50%;height:28px;width:28px}
+.blend .row{justify-content:space-between}
+.blend button{font-size:15px;padding:7px 13px}
+.blend .swatch{width:34px;height:34px;padding:0}
+.blend .saved{min-height:38px;display:flex;gap:9px;align-items:center;justify-content:center}
+.blend .hue{background:linear-gradient(to right,red,yellow,lime,cyan,blue,magenta,red)}
+.blend .sample{height:40px;width:40px;border:3px solid white;box-shadow:0 1px 5px #6a294a66;border-radius:50%}
+button.ad{font-size:14px;padding:5px 10px;background:white}

@@ -52,7 +52,7 @@ public class DollVoice extends Plugin {
   if(!ready){call.reject("Instale a voz pt-BR");return;}
   halt();speaking=call;
   engine.setPitch(call.getDouble("pitch",1.0).floatValue());
-  engine.setSpeechRate(.96f);
+  engine.setSpeechRate(call.getDouble("rate",.96).floatValue());
   if(engine.speak(call.getString("text",""),TextToSpeech.QUEUE_FLUSH,null,call.getCallbackId())==TextToSpeech.ERROR)finishVoice(call.getCallbackId(),false);
  }
  private synchronized void halt(){
