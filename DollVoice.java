@@ -14,11 +14,19 @@ import java.util.Locale;
 public class DollVoice extends Plugin {
  private TextToSpeech engine;
  private volatile boolean ready;
+ private boolean childVoice;
  private PluginCall speaking;
  @Override public void load(){
   engine=new TextToSpeech(getContext(),status->{
    if(status!=TextToSpeech.SUCCESS||engine==null)return;
-   ready=engine.setLanguage(Locale.forLanguageTag("pt-BR"))>=0;
+   if(engine.setLanguage(Locale.forLanguageTag("pt-BR"))<0)return;
+   java.util.Set<android.speech.tts.Voice> voices=engine.getVoices();
+   if(voices!=null)for(android.speech.tts.Voice voice:voices){
+    if("pt-BR".equalsIgnoreCase(voice.getLocale().toLanguageTag())&&!voice.isNetworkConnectionRequired()
+       &&voice.getName().toLowerCase(Locale.ROOT).matches(".*(child|infantil|kid|menina).*")
+       &&engine.setVoice(voice)==TextToSpeech.SUCCESS){childVoice=true;break;}
+   }
+   ready=true;
    engine.setOnUtteranceProgressListener(new UtteranceProgressListener(){
     public void onStart(String id){}
     public void onDone(String id){finishVoice(id,true);}
@@ -51,7 +59,8 @@ public class DollVoice extends Plugin {
  @PluginMethod public synchronized void speak(PluginCall call){
   if(!ready){call.reject("Instale a voz pt-BR");return;}
   halt();speaking=call;
-  engine.setPitch(call.getDouble("pitch",1.0).floatValue());
+  float pitch=call.getDouble("pitch",1.0).floatValue();
+  engine.setPitch(childVoice?1f+(pitch-1.35f)*.6f:pitch);
   engine.setSpeechRate(call.getDouble("rate",.96).floatValue());
   if(engine.speak(call.getString("text",""),TextToSpeech.QUEUE_FLUSH,null,call.getCallbackId())==TextToSpeech.ERROR)finishVoice(call.getCallbackId(),false);
  }

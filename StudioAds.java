@@ -14,7 +14,10 @@ public class StudioAds extends Plugin {
  private PluginCall pending;
  private boolean earned;
  private final Handler handler=new Handler(Looper.getMainLooper());
- private static final String UNIT="REWARD_UNIT";
+ private static final String UNIT=BuildConfig.STUDIO_UNIT;
+ @PluginMethod public void mode(PluginCall call){
+  JSObject result=new JSObject();result.put("demo",BuildConfig.DEBUG);call.resolve(result);
+ }
  private final Runnable timeout=()->finish(false);
  private void finish(boolean ok){
   handler.removeCallbacks(timeout);

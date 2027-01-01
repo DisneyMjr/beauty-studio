@@ -16,7 +16,7 @@ Node 24. Execute npm install, npm run dev, npm test e npm run build. Para testar
 
 Com JDK 21 e Android SDK, use npm run android na primeira configuração e depois npm run build e npx cap sync android. O projeto nativo é gerado. Rode ./gradlew assembleDebug bundleRelease na pasta android. O Actions publica o APK debug e mantém o AAB sem assinatura nos artefatos. As chaves de debug dos executores são temporárias.
 
-O APK de desenvolvimento usa o vídeo premiado de teste do Google. Após a fase, um adulto pode confirmar a exibição opcional para receber 20 moedas. A solicitação usa tratamento infantil, classificação G e UMP. O manifesto remove AD_ID. Para uma compilação de produção, forneça VITE_AD_MODE=live, ADMOB_APP_ID e ADMOB_REWARD_ID ao comando npm run android em uma instalação limpa. Os dois IDs devem pertencer ao mesmo editor. Valide consentimento, políticas infantis, app-ads.txt e assinatura antes da distribuição. Não clique em anúncios reais para testar.
+O APK de desenvolvimento usa o vídeo premiado de teste do Google. Após a fase, um adulto pode confirmar a exibição opcional para receber 20 moedas. A solicitação usa tratamento infantil, classificação G e UMP. O manifesto remove AD_ID. O Gradle separa os identificadores do Google por tipo de build. Debug usa o aplicativo e o bloco de teste. Release usa o app Beauty Studio e o bloco premiado de produção cadastrados na conta AdMob. O pacote de distribuição não deve ser usado para testes de anúncios. Valide consentimento, políticas infantis, app-ads.txt e assinatura antes da distribuição. Não clique em anúncios reais para testar.
 
 ## Roupas e voz
 
