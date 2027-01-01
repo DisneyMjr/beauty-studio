@@ -106,7 +106,20 @@ section header .lamp{font-size:24px;line-height:1;color:#9a4619;background:linea
 .lights{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:10px 3px 16px}
 .lights button{font-size:15px;padding:7px;border-radius:21px}
 .lights i{display:block;height:82px;border-radius:15px;margin-bottom:5px;background:radial-gradient(circle at 64% 62%,#fffcd7 11%,transparent 12%),linear-gradient(#a673e0,#fa98a2,#ffdd92)}
-.lights button:nth-child(2) i{background:radial-gradient(circle at 36% 29%,#ffffe8 11%,transparent 12%),linear-gradient(#5ebaea,#f6ffff)}
-.lights button:nth-child(3) i{background:radial-gradient(circle at 59% 48%,#ff98eb,transparent 32%),linear-gradient(149deg,#31196f,#cc40b0,#44ceff)}
-.lights button:nth-child(4) i{background:url(/salon.webp) center/cover,#ffcddf}
+.lights button[data-a="scene1"] i{background:radial-gradient(circle at 36% 29%,#ffffe8 11%,transparent 12%),linear-gradient(#5ebaea,#f6ffff)}
+.lights button[data-a="scene2"] i{background:radial-gradient(circle at 59% 48%,#ff98eb,transparent 32%),linear-gradient(149deg,#31196f,#cc40b0,#44ceff)}
+.lights button[data-a="scene3"] i{background:url(/salon.webp) center/cover,#ffcddf}
 
+
+.lights button[data-a="scene4"]{grid-column:1/-1}
+.lights button[data-a="scene4"] i{height:42px;background:radial-gradient(circle at 18% 56%,#fff6b4 8%,transparent 8.5%),radial-gradient(circle at 83% 38%,#ffedfb 5%,transparent 5.5%),linear-gradient(110deg,#ffb687,#a685df,#332966)}
+.sky-status{font-size:14px;margin:0 0 4px}
+body[data-sky]:not(.lit) main::before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--sky-tint,transparent);transition:background .65s}
+body[data-sky="0"]{--sky-tint:linear-gradient(155deg,#ff9d6255,transparent 56%,#99498244)}
+body[data-sky="3"]{--sky-tint:linear-gradient(155deg,#243e8866,#34376d61)}
+body[data-sky="4"]{--sky-tint:linear-gradient(155deg,#e891a64d,transparent 70%)}
+body[data-weather="cloudy"]:not(.lit) main::before,
+body[data-weather="rain"]:not(.lit) main::before{background:linear-gradient(#5b68844c,#99a1bc24),var(--sky-tint,transparent)}
+body[data-weather="rain"]:not(.lit) main::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(105deg,transparent 0 28px,#e2effc2b 29px,transparent 30px 49px);mask-image:linear-gradient(#000,transparent 52%);animation:salon-rain .9s linear infinite}
+@keyframes salon-rain{to{background-position:51px 0}}
+@media(prefers-reduced-motion:reduce){body[data-weather="rain"]:not(.lit) main::after{animation:none}}

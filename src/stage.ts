@@ -1,3 +1,4 @@
+import type {Weather} from './ambience'
 import * as T from 'three'
 import {doll,type Style} from './doll'
 import {clear,group} from './geometry'
@@ -35,7 +36,7 @@ export function stage(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,bad:()=
  }
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-200,200,0,-760,1,2600)
  camera.position.z=820
- const light=salon(scene,renderer,strong)
+ const atmosphere=salon(scene,renderer,strong)
  const room=scene.children.find(x=>x.type==='Group') as T.Group
  batch(room)
  const root=group(scene)
@@ -94,13 +95,14 @@ export function stage(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,bad:()=
   effects.uniforms.px.value.set(1/w,1/height);effects.uniforms.wide.value=width/760
   dirty=true
  }
+ let skyWeather:Weather="clear"
  function render(time:number){
   if(!enabled)return
   raf=requestAnimationFrame(render)
   if(document.hidden)return
   const talking=document.body.classList.contains('talking')
   const t=time/1000,blink=!reduced&&t%4.7<.14
-  const moving=!reduced&&(!playing||talking||blink||blinked||spoken)
+  const moving=!reduced&&(!playing||talking||blink||blinked||spoken||skyWeather==="rain")
   if(!dirty&&!moving&&!pending||time-last<(strong?32:55)&&!dirty)return
   if(strong&&previousTime&&time-previousTime>79&&time-previousTime<1000&&++delay>=7){
    strong=false;renderer.shadowMap.enabled=false;resize()
@@ -126,6 +128,7 @@ export function stage(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,bad:()=
   blinked=blink;spoken=talking
   effects.uniforms.speed.value=dirty?0:(angle-lastAngle)*25;lastAngle=angle
   effects.uniforms.clock.value=t
+  atmosphere.tick(reduced?0:t)
   const start=performance.now()
   try{
    renderer.setRenderTarget(strong?frame:null);renderer.render(scene,camera)
@@ -140,10 +143,17 @@ export function stage(canvas:HTMLCanvasElement,gl:WebGL2RenderingContext,bad:()=
  canvas.addEventListener('webglcontextlost',bad)
  return {
   draw(style:Style){pending=style;dirty=true},
-  set(n:number){
-   mode=n;enabled=n>=0;cancelAnimationFrame(raf)
-   if(enabled){light(mode);effects.uniforms.mode.value=mode;resize();raf=requestAnimationFrame(render)}
-   else document.body.classList.remove('lit')
+  set(n:number,weather:Weather="clear"){
+   if(n===mode&&enabled===(n>=0)&&weather===skyWeather)return
+   const wasEnabled=enabled
+   mode=n;skyWeather=weather;enabled=n>=0
+   if(enabled){
+    atmosphere.light(mode,weather)
+    effects.uniforms.mode.value=mode===3?2:mode===4?0:mode
+    dirty=true
+    if(!wasEnabled){resize();raf=requestAnimationFrame(render)}
+   }
+   else {cancelAnimationFrame(raf);document.body.classList.remove('lit')}
   }
  }
 }

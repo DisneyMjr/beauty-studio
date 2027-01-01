@@ -34,8 +34,10 @@ Experimente "Minha cor favorita é azul", "Você lembra da minha cor?", "Me suge
 
 ## Salão 3D
 
-Toque no sol e escolha Pôr do sol, Luz do dia, Neon ou Clássico 2D. A escolha fica salva no aparelho. O [atalho 3D](https://disneymjr.github.io/beauty-studio/?3d) também permite experimentar o salão em máquinas com renderização por software. Sem WebGL 2, o jogo usa o desenho 2D.
+Toque no sol e escolha Automático, Pôr do sol, Luz do dia, Neon ou Clássico 2D. A escolha fica salva no aparelho. O [atalho 3D](https://disneymjr.github.io/beauty-studio/?3d) também permite experimentar o salão em máquinas com renderização por software. Sem WebGL 2, o jogo usa o desenho 2D.
 
 Three.js desenha as bonecas e a penteadeira. Phaser mantém os efeitos da interação. O cenário usa geometria procedural, instâncias, materiais físicos e iluminação de ambiente gerada localmente. Os reflexos da bancada são limitados a objetos selecionados. A luz na pele, os feixes, a oclusão, o desfoque e o brilho usam aproximações para tempo real. A qualidade varia conforme o desempenho.
 
 Para testar, troque a iluminação durante uma fase, confira os alvos no rosto, misture uma cor de batom, troque o penteado e abra o guarda-roupa. Recarregue para conferir a persistência e repita no modo clássico.
+
+O modo Automático usa a hora do aparelho para manhã, dia, pôr do sol e noite. O clima visual é adaptado da previsão de Nova Serrana (MG) por [MET Norway](https://www.met.no/en), sob licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). O modo envia as coordenadas fixas da cidade ao serviço de previsão. Não consulta o GPS. A atualização normal é feita a cada hora. Quando a última previsão fica antiga ou o serviço está indisponível, a cena segue a hora local.

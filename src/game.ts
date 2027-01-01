@@ -1,4 +1,4 @@
-import {display,setLight,lightingPanel} from './lighting'
+import {display,setLight,lightingPanel,refreshSky} from './lighting'
 import Phaser from 'phaser'
 import './style.css'
 import {label,color,pigment,custom,remember,beginSession,starCount,clients,options,dyes,steps,hints,fresh,request,price,buy,hit,finish,type Run} from './model.ts'
@@ -164,7 +164,7 @@ main.addEventListener('click',async e=>{
  return
  }
  stop()
- if(a==='light'){modal('Luz do salão',lightingPanel());return}
+ if(a==='light'){modal('Luz do salão',lightingPanel());refreshSky();return}
  if(a.startsWith('scene')){close();void setLight(n,true);return}
  if(a==='mix'){mix();return}
  if(a.startsWith('fav')){mix(n);return}

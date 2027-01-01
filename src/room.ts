@@ -1,4 +1,5 @@
 import * as T from 'three'
+import type {Weather} from './ambience'
 import {p,group,paint,place,gold,silk,basic,oval,tube,box,rnd,fbm,strand} from './geometry'
 export function salon(scene:T.Scene,renderer:T.WebGLRenderer,high:boolean){
  const random=rnd(624),room=group(scene)
@@ -22,11 +23,31 @@ export function salon(scene:T.Scene,renderer:T.WebGLRenderer,high:boolean){
  env.mapping=T.EquirectangularReflectionMapping;env.needsUpdate=true
  const pm=new T.PMREMGenerator(renderer),probe=pm.fromEquirectangular(env);env.dispose();pm.dispose()
  scene.environment=probe.texture;scene.environmentIntensity=.58
- const sky=new T.ShaderMaterial({uniforms:{zenith:{value:new T.Color()},horizon:{value:new T.Color()}},
+ const sky=new T.ShaderMaterial({uniforms:{zenith:{value:new T.Color()},horizon:{value:new T.Color()},cloud:{value:0},rain:{value:0},clock:{value:0},night:{value:0}},
  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`varying vec2 v;uniform vec3 zenith,horizon;
- void main(){float t=smoothstep(.38,.89,v.y);float sun=distance(vec2(v.x*2.8,v.y),vec2(.99,.59));
- gl_FragColor=vec4(mix(horizon,zenith,t)+vec3(1.,.7,.32)*(.2*exp(-sun*7.)+2.*(1.-smoothstep(.047,.049,sun))),1.);}`})
+ fragmentShader:`varying vec2 v;
+ uniform vec3 zenith,horizon;
+ uniform float cloud,rain,clock,night;
+ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float noise(vec2 p){
+  vec2 f=fract(p),i=floor(p);
+  f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
+ }
+ void main(){
+  float t=smoothstep(.38,.89,v.y);
+  vec2 sky=vec2(v.x*2.8,v.y);
+  float sun=distance(sky,mix(vec2(.99,.59),vec2(1.65,.73),night));
+  vec3 col=mix(horizon,zenith,t);
+  col+=mix(vec3(1.,.7,.32),vec3(.7,.82,1.),night)*(.2*exp(-sun*7.)+1.4*(1.-smoothstep(.043,.049,sun)))*(1.-cloud*.92);
+  vec2 uv=sky*vec2(9.,13.)+vec2(clock*.09,0.);
+  float bank=smoothstep(.34,.8,.68*noise(uv)+.32*noise(uv*2.3))*cloud;
+  col=mix(col,mix(vec3(.36,.42,.56),vec3(.14,.18,.32),night),bank*.86);
+  vec2 drops=vec2(sky.x*160.+sky.y*51.,sky.y*13.+clock*11.);
+  float line=step(fract(drops.x),.15)*smoothstep(.65,1.,fract(drops.y+hash(vec2(floor(drops.x),0.))));
+  col+=vec3(.3,.52,.72)*line*rain*.52;
+  gl_FragColor=vec4(col,1.);
+ }`})
  place(room,new T.PlaneGeometry(3400,1220),sky,0,356,-1200)
  scene.fog=new T.Fog('#ffaeba',1270,2430)
  const terrain=paint('#955890',.9)
@@ -161,16 +182,31 @@ export function salon(scene:T.Scene,renderer:T.WebGLRenderer,high:boolean){
  }
  const starlight=basic('#fffbff',3)
  repeat(ball,starlight,stars)
- return (mode:number)=>{
-  starlight.visible=mode===2
-  sky.uniforms.zenith.value.set(['#ae85ed','#77ccff','#332062'][mode])
-  sky.uniforms.horizon.value.set(['#ffd5a4','#fff5e2','#ff70a2'][mode])
-  ;(scene.fog as T.Fog).color.set(['#ffc2bb','#dfeafe','#7541a2'][mode])
-  key.color.set(['#fff1df','#fffaff','#ffdcf4'][mode]);key.intensity=[1.88,2.08,1.68][mode]
-  rim.color.set(['#ffc9a5','#aaf7ff','#53efff'][mode]);rim.intensity=[2.0,1.75,3.55][mode]
-  hemi.color.set(['#ffeded','#f4faff','#e2cbff'][mode])
-  hemi.intensity=[1.33,1.44,1.04][mode]
-  windows.color.set('#ffda99').multiplyScalar([2,.47,5][mode])
-  bulbs.color.set('#ffeac4').multiplyScalar([2.6,1.35,4][mode])
+ return {
+ tick(time:number){sky.uniforms.clock.value=time},
+ light(mode:number,weather:Weather){
+  const night=mode===2||mode===3
+  const cloudy=weather!=='clear'
+  const rain=weather==='rain'
+  starlight.visible=night&&!cloudy
+  sky.uniforms.night.value=Number(night)
+  sky.uniforms.cloud.value=rain?1:cloudy?.76:0
+  sky.uniforms.rain.value=Number(rain)
+  sky.uniforms.zenith.value.set(['#ae85ed','#77ccff','#332062','#142450','#777dd3'][mode])
+  sky.uniforms.horizon.value.set(['#ffd5a4','#fff5e2','#ff70a2','#56639f','#ffd7b7'][mode])
+  ;(scene.fog as T.Fog).color.set(['#ffc2bb','#dfeafe','#7541a2','#505d92','#e8abc0'][mode])
+  key.color.set(['#fff1df','#fffaff','#ffdcf4','#e5edff','#fff0e1'][mode]);key.intensity=[1.88,2.08,1.68,1.55,1.81][mode]
+  rim.color.set(['#ffc9a5','#aaf7ff','#53efff','#a8b8ff','#ffc7c4'][mode]);rim.intensity=[2.0,1.75,3.55,2.05,1.95][mode]
+  hemi.color.set(['#ffeded','#f4faff','#e2cbff','#bfcbea','#f0dbef'][mode])
+  hemi.intensity=[1.33,1.44,1.04,1.11,1.27][mode]
+  windows.color.set('#ffda99').multiplyScalar([2,.47,5,3.6,1.65][mode])
+  bulbs.color.set('#ffeac4').multiplyScalar([2.6,1.35,4,3.75,2.35][mode])
+   if(cloudy){
+   sky.uniforms.zenith.value.lerp(new T.Color(night?'#313f5f':'#8b9aaf'),rain?.73:.52)
+   sky.uniforms.horizon.value.lerp(new T.Color(night?'#56648a':'#c4ccdc'),rain?.76:.58)
+   key.intensity*=rain?.76:.88
+   hemi.intensity*=.96
+  }
+ }
  }
 }
