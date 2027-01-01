@@ -1,3 +1,4 @@
+import {display,setLight,lightingPanel} from './lighting'
 import Phaser from 'phaser'
 import './style.css'
 import {label,color,pigment,custom,remember,beginSession,starCount,clients,options,dyes,steps,hints,fresh,request,price,buy,hit,finish,type Run} from './model.ts'
@@ -35,6 +36,7 @@ function wear(n:number){
 }
 function wardrobe(){
  const look=page==='game'?s.run!.look:s.album[slot()]??request(id%12)
+ display({id,look,stars:starCount(s),outfit:preview,full:true})
  face.innerHTML=portrait(id,look,undefined,starCount(s),preview,true)
  face.classList.add('full')
  overlay.className='open closet'
@@ -50,11 +52,12 @@ function modal(title:string,html:string){
 }
 function close(){if(face.classList.contains('full')){face.classList.remove('full');draw()}overlay.className='';overlay.innerHTML=''}
 function header(home=false){
- return '<div class="listening" role="status"></div><header>'+button(home?'sound':'home',home?(s.sound?'Som ✓':'Som ×'):'‹ Início')+button('closet','Roupas')+button('mic','🎙 Falar')+button('shop',coin+s.coins+' ＋')+'</header>'
+ return '<div class="listening" role="status"></div><header>'+button(home?'sound':'home',home?(s.sound?'Som ✓':'Som ×'):'‹ Início')+'<button data-a="light" aria-label="Iluminação" class="lamp">☀</button>'+button('closet','Roupas')+button('mic','🎙 Falar')+button('shop',coin+s.coins+' ＋')+'</header>'
 }
 function draw(){
  const r=page==='game'?s.run:null
  const slot=page==='home'&&s.run?.free?id+12:id
+ display({id,look:r?.look??s.album[slot]??request(id),run:r??undefined,stars:starCount(s),outfit:current(),full:page==='result'||page==='album'})
  face.innerHTML=portrait(id,r?.look??s.album[slot]??request(id),r??undefined,starCount(s),current(),page==='result'||page==='album')
  face.classList.toggle('full',page==='result'||page==='album')
 }
@@ -109,6 +112,7 @@ function mix(value?:number){
  el('.sat').style.background='linear-gradient(to right,#888,hsl('+h+' 100% 50%))'
  el('.light').style.background='linear-gradient(to right,#000,hsl('+h+' '+sat+'% 50%),#fff)'
  const look=r.look.slice();look[k]=mixed
+ display({id,look,run:{...r,step:r.step+1,hits:[]},stars:starCount(s),outfit:current(),full:false})
  face.innerHTML=portrait(id,look,{...r,step:r.step+1,hits:[]},starCount(s),current())
  face.querySelectorAll('.pulse,.arrow').forEach(node=>node.remove())
  }
@@ -160,6 +164,8 @@ main.addEventListener('click',async e=>{
  return
  }
  stop()
+ if(a==='light'){modal('Luz do salão',lightingPanel());return}
+ if(a.startsWith('scene')){close();void setLight(n,true);return}
  if(a==='mix'){mix();return}
  if(a.startsWith('fav')){mix(n);return}
  if(a==='cancelMix'){close();draw();return}
@@ -272,6 +278,7 @@ function resize(){
  main.style.top='calc(50% + '+((top-bottom)/2)+'px)'
  main.style.transform='scale('+scale+')'
 }
-resize();window.addEventListener('resize',resize)
+resize();window.addEventListener('resize',resize);void setLight()
 new Phaser.Game({type:Phaser.CANVAS,width:400,height:760,transparent:true,parent:'fx',scene:Salon,audio:{noAudio:true},banner:false,fps:{target:60},input:{activePointers:1}})
 if(import.meta.env.PROD&&!Capacitor.isNativePlatform()&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>say('Conecte-se para ativar o modo offline'))
+

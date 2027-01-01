@@ -42,7 +42,7 @@ export function portrait(id:number,look:number[],r?:Run,stars=0,outfit=id%6,full
  }).join(''):''
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 '+(full?810:460)+'"><defs>'+grad('skin',skin,shade)+grad('mane',light,dark)+grad('iris',dark,eye)+
  '<radialGradient id="blush"><stop stop-color="#ff526c"/><stop offset="1" stop-color="#ff526c" stop-opacity="0"/></radialGradient><radialGradient id="red"><stop stop-color="#ea304b"/><stop offset="1" stop-color="#ea304b" stop-opacity="0"/></radialGradient></defs>'+
- buns+back+oval(200,196,149,164,hair)+
+ '<g class="classic">'+buns+back+oval(200,196,149,164,hair)+
  path('M158 335L152 389Q69 397 53 460H347Q331 397 248 389L242 335',face)+
  path('M157 356L155 388Q190 428 246 379L243 351',shade)+
  dress(outfit,skin,shade)+
@@ -59,7 +59,7 @@ export function portrait(id:number,look:number[],r?:Run,stars=0,outfit=id%6,full
  h===2?path('M64 193Q35 16 201 26Q359 20 337 206L300 163L291 174L269 125L272 169Q202 183 119 163L127 124L104 164Z',hair)+line('M127 88Q179 57 259 85',light,9):
  pair(()=>path('M201 52Q94 5 57 131Q43 197 85 251Q69 180 112 151Q186 125 201 68',hair)+line('M82 142Q110 86 168 75',light,7)+line('M76 131Q92 93 126 78',light,3)+
  (h===0||h===5?path('M104 140C16 256 144 309 63 375Q138 354 88 243Q71 199 116 141',hair):'')))+
- (h===5?path('M142 95L127 33L171 61L200 14L229 61L273 33L258 95Z','#ffd16b')+oval(200,66,14,18,'#ff5e9d')+star(203,61,.8):'')+(h>=0?clips:'')+(stars>=36&&h>=0?pair(()=>star(50,187,1.4)+star(25,221,.65)+star(63,381,1)):'')+markers+'</svg>'
+ (h===5?path('M142 95L127 33L171 61L200 14L229 61L273 33L258 95Z','#ffd16b')+oval(200,66,14,18,'#ff5e9d')+star(203,61,.8):'')+(h>=0?clips:'')+(stars>=36&&h>=0?pair(()=>star(50,187,1.4)+star(25,221,.65)+star(63,381,1)):'')+'</g>'+markers+'</svg>'
 }
 const bubbles=oval(-8,0,17,17,'#ddfaff',.88)+oval(9,-9,14,14,'#fff')+oval(8,9,13,13,'#c9ebff')+oval(4,5,5,4,'white')
 export function tool(i:number){
@@ -100,3 +100,4 @@ function dress(n:number,skin:string,shade:string){
  (n===5?line('M96 570Q200 589 304 570M93 621Q200 647 307 621',trim,19):pair(()=>line('M151 537L125 642',pale,8)+stamp(150,588,1)+stamp(112,621,.6)))+
  line('M120 522H280',trim,16)+pair(()=>path('M200 522Q144 482 157 543Q168 554 200 522',pale))+oval(200,522,12,12,trim)+stamp(200,469,1.8)+stamp(161,435,.54)+stamp(239,435,.54)
 }
+

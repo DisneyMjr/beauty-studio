@@ -94,3 +94,19 @@ aside.blend{background:transparent;align-items:end}
 .blend .hue{background:linear-gradient(to right,red,yellow,lime,cyan,blue,magenta,red)}
 .blend .sample{height:40px;width:40px;border:3px solid white;box-shadow:0 1px 5px #6a294a66;border-radius:50%}
 button.ad{font-size:14px;padding:5px 10px;background:white}
+
+#studio{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
+.lit #studio{visibility:visible}
+.lit main{background:none;box-shadow:none}
+.lit .classic{display:none}
+.lit .panel{box-shadow:0 -2px 24px #67265240;border-radius:33px;bottom:3px}
+section header{gap:5px;padding:12px 7px}
+section header button{font-size:14px;padding:5px 8px;min-width:38px}
+section header .lamp{font-size:24px;line-height:1;color:#9a4619;background:linear-gradient(#fff6da,#ffcc73);width:42px}
+.lights{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:10px 3px 16px}
+.lights button{font-size:15px;padding:7px;border-radius:21px}
+.lights i{display:block;height:82px;border-radius:15px;margin-bottom:5px;background:radial-gradient(circle at 64% 62%,#fffcd7 11%,transparent 12%),linear-gradient(#a673e0,#fa98a2,#ffdd92)}
+.lights button:nth-child(2) i{background:radial-gradient(circle at 36% 29%,#ffffe8 11%,transparent 12%),linear-gradient(#5ebaea,#f6ffff)}
+.lights button:nth-child(3) i{background:radial-gradient(circle at 59% 48%,#ff98eb,transparent 32%),linear-gradient(149deg,#31196f,#cc40b0,#44ceff)}
+.lights button:nth-child(4) i{background:url(/salon.webp) center/cover,#ffcddf}
+

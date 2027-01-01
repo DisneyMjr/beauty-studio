@@ -31,3 +31,11 @@ O código do Worker está em voice-worker.js. Configure NVIDIA_API_KEY como segr
 Na etapa Sombra ou Batom, toque em Criar. Ajuste o tom, a intensidade e a luz. Usar aplica a escolha e salva as últimas oito cores no aparelho. A prévia não altera o álbum. Para criar sem seguir pedidos, escolha Modo livre.
 
 Experimente "Minha cor favorita é azul", "Você lembra da minha cor?", "Me sugere uma roupa", "Sim", "Me conta uma história", "Barco", "Voar" ou "Me dá uma dica". Cada personagem tem memória temporária própria e perde as preferências ao dizer tchau ou encerrar o jogo. A voz depende do motor do aparelho, com preferência por vozes infantis disponíveis no navegador e ajustes de tom e ritmo. Nenhuma gravação infantil foi usada.
+
+## Salão 3D
+
+Toque no sol e escolha Pôr do sol, Luz do dia, Neon ou Clássico 2D. A escolha fica salva no aparelho. O [atalho 3D](https://disneymjr.github.io/beauty-studio/?3d) também permite experimentar o salão em máquinas com renderização por software. Sem WebGL 2, o jogo usa o desenho 2D.
+
+Three.js desenha as bonecas e a penteadeira. Phaser mantém os efeitos da interação. O cenário usa geometria procedural, instâncias, materiais físicos e iluminação de ambiente gerada localmente. Os reflexos da bancada são limitados a objetos selecionados. A luz na pele, os feixes, a oclusão, o desfoque e o brilho usam aproximações para tempo real. A qualidade varia conforme o desempenho.
+
+Para testar, troque a iluminação durante uma fase, confira os alvos no rosto, misture uma cor de batom, troque o penteado e abra o guarda-roupa. Recarregue para conferir a persistência e repita no modo clássico.
